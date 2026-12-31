@@ -11,6 +11,9 @@ from fastapi.responses import HTMLResponse
 from playwright.async_api import Page, async_playwright
 from pydantic import BaseModel
 
+import bookcricket
+import guessme
+
 app = FastAPI(title="Book Cricket 24/7 Runner")
 
 PROXY_API = (
@@ -282,13 +285,25 @@ async def simulate_player(
             add_log(f"  [SKIP {resp.status}] {cfg.target_url}")
             return False
 
-        await choose_language(page, cfg.language_choice)
+        if "bookcricket" in cfg.target_url:
+            bookcricket.state["running"] = state["running"]
+            await bookcricket.choose_language(page, cfg.language_choice)
 
-        if not await start_game(page):
-            return False
+            if not await bookcricket.start_game(page):
+                return False
 
-        await play_until_out(page, max_turns=cfg.max_turns or None, end_dt=end_dt)
-        add_log(f"[OK] Player {visit_num} finished game session.")
+            await bookcricket.play_until_out(page, max_turns=cfg.max_turns or None, end_dt=end_dt)
+            add_log(f"[OK] Player {visit_num} finished game session.")
+        else:
+            guessme.state["running"] = state["running"]
+            await guessme.choose_language(page, cfg.language_choice)
+            actions = await guessme.interact_with_guessme(
+                page,
+                max_actions=cfg.max_turns or 5,
+                open_story_link=True,
+                end_dt=end_dt,
+            )
+            add_log(f"[OK] Player {visit_num} finished guessme.co session ({actions} actions).")
         return True
     except Exception as e:
         add_log(f"[FAIL] Player {visit_num} -> {str(e).splitlines()[0]}")
@@ -496,9 +511,12 @@ HTML_PAGE = r"""<!DOCTYPE html>
         <h2 class="text-lg font-semibold text-slate-900 dark:text-white">Game Settings</h2>
 
         <div>
-          <label class="block text-xs text-slate-600 dark:text-slate-400 mb-1">Target Game URL</label>
-          <input id="target_url" type="url" value="https://bookcricket.guessme.co/" required
-            class="w-full bg-white border border-slate-300 text-slate-900 dark:bg-slate-950 dark:border-slate-700 dark:text-slate-100 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-sky-500" />
+          <label class="block text-xs text-slate-600 dark:text-slate-400 mb-1">Target URL</label>
+          <select id="target_url"
+            class="w-full bg-white border border-slate-300 text-slate-900 dark:bg-slate-950 dark:border-slate-700 dark:text-slate-100 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-sky-500">
+            <option value="https://bookcricket.guessme.co/">https://bookcricket.guessme.co/</option>
+            <option value="https://guessme.co/">https://guessme.co/</option>
+          </select>
         </div>
 
         <div class="grid grid-cols-3 gap-3">

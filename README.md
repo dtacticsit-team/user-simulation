@@ -1,4 +1,3 @@
-
 # Book Cricket 24/7 Runner
 
 A FastAPI + Playwright web dashboard for automating Book Cricket game sessions (`https://bookcricket.guessme.co/`) with live log streaming, optional time-window scheduling, and support for both **Rainproxy Gateway** and **Free ProxyScrape API** modes.
