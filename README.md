@@ -40,5 +40,5 @@ uv run playwright install chromium
 uv run playwright install-deps chromium
 
 # 4. Run the dashboard server (accessible externally on port 8000)
-uv run uvicorn app:app --app-dir src/new_folder --host 0.0.0.0 --port 8000
+uv run uvicorn app:app --app-dir src/new_folder --host 127.0.0.1 --port 8000
 ```

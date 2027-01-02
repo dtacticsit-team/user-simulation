@@ -12,6 +12,7 @@ from playwright.async_api import Page, async_playwright
 from pydantic import BaseModel
 
 import bookcricket
+import bubblewrap
 import guessme
 
 app = FastAPI(title="Book Cricket 24/7 Runner")
@@ -294,6 +295,11 @@ async def simulate_player(
 
             await bookcricket.play_until_out(page, max_turns=cfg.max_turns or None, end_dt=end_dt)
             add_log(f"[OK] Player {visit_num} finished game session.")
+        elif "bubblewrap" in cfg.target_url:
+            bubblewrap.state["running"] = state["running"]
+            await bubblewrap.choose_language(page, cfg.language_choice)
+            pops = await bubblewrap.pop_bubbles_for_duration(page, end_dt=end_dt)
+            add_log(f"[OK] Player {visit_num} finished bubblewrap session ({pops} pops).")
         else:
             guessme.state["running"] = state["running"]
             await guessme.choose_language(page, cfg.language_choice)
@@ -516,6 +522,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
             class="w-full bg-white border border-slate-300 text-slate-900 dark:bg-slate-950 dark:border-slate-700 dark:text-slate-100 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-sky-500">
             <option value="https://bookcricket.guessme.co/">https://bookcricket.guessme.co/</option>
             <option value="https://guessme.co/">https://guessme.co/</option>
+            <option value="https://bubblewrap.guessme.co/">https://bubblewrap.guessme.co/</option>
           </select>
         </div>
 
