@@ -14,6 +14,7 @@ from pydantic import BaseModel
 import bookcricket
 import bubblewrap
 import guessme
+import light
 
 app = FastAPI(title="Book Cricket 24/7 Runner")
 
@@ -300,6 +301,11 @@ async def simulate_player(
             await bubblewrap.choose_language(page, cfg.language_choice)
             pops = await bubblewrap.pop_bubbles_for_duration(page, end_dt=end_dt)
             add_log(f"[OK] Player {visit_num} finished bubblewrap session ({pops} pops).")
+        elif "light" in cfg.target_url:
+            light.state["running"] = state["running"]
+            await light.choose_language(page, cfg.language_choice)
+            toggles = await light.toggle_light(page, clicks=5, end_dt=end_dt)
+            add_log(f"[OK] Player {visit_num} finished light session ({toggles} toggles).")
         else:
             guessme.state["running"] = state["running"]
             await guessme.choose_language(page, cfg.language_choice)
@@ -466,7 +472,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Book Cricket 24/7 Runner</title>
+  <title>User Simulation</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     /* Ensures native time-picker clock icon matches the active theme */
@@ -523,6 +529,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
             <option value="https://bookcricket.guessme.co/">https://bookcricket.guessme.co/</option>
             <option value="https://guessme.co/">https://guessme.co/</option>
             <option value="https://bubblewrap.guessme.co/">https://bubblewrap.guessme.co/</option>
+            <option value="https://light.guessme.co/">https://light.guessme.co/</option>
           </select>
         </div>
 
